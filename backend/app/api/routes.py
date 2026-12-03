@@ -14,17 +14,21 @@ ALLOWED_EXTENSIONS = {".mp4", ".mov", ".avi", ".webm", ".mkv"}
 MAX_UPLOAD_MB = int(os.getenv("MAX_VIDEO_SIZE_MB", "100"))
 MAX_DURATION_SEC = float(os.getenv("MAX_VIDEO_DURATION_SEC", "90"))
 
-DATA_DIR = os.getenv(
-    "DATA_DIR",
-    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "data"),
+PROJECT_ROOT = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "..")
 )
-SKILL_PATH = os.getenv(
-    "SKILL_PATH",
-    os.path.join(
-        os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))),
-        "skills",
-        "squat_analysis_skill.json",
-    ),
+
+
+def _project_path(name: str, default: str) -> str:
+    path = os.getenv(name, default)
+    if not os.path.isabs(path):
+        path = os.path.join(PROJECT_ROOT, path)
+    return os.path.abspath(path)
+
+
+DATA_DIR = _project_path("DATA_DIR", os.path.join(PROJECT_ROOT, "data"))
+SKILL_PATH = _project_path(
+    "SKILL_PATH", os.path.join(PROJECT_ROOT, "skills", "squat_analysis_skill.json")
 )
 
 skill_loader = SkillLoader(SKILL_PATH)
