@@ -208,9 +208,10 @@ def test_depth_assessment_and_skill_modification():
         assert depth_f2.result == AssessmentResultEnum.DOES_NOT_MEET_STANDARD
 
 
-def test_api_endpoints_and_validation():
+def test_api_endpoints_and_validation(monkeypatch):
     from fastapi import HTTPException, UploadFile
     from io import BytesIO
+    from app.core.database import repository
     from app.api.routes import (
         analyze_video,
         get_analysis_status,
@@ -218,6 +219,8 @@ def test_api_endpoints_and_validation():
         health_check,
         reload_skill,
     )
+
+    monkeypatch.setattr(repository, "get_job", lambda _job_id: None)
 
     h = health_check()
     assert h["status"] == "ok"

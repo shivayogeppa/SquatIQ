@@ -31,6 +31,7 @@ The script creates the three tables, enables RLS, and creates the private bucket
 
 Copy `.env.example` to `.env` in the backend root and set:
 
+- `SUPABASE_ENABLED`: set `false` to force local-only storage, or leave `true` to use Supabase.
 - `SUPABASE_URL`: Project URL from Project Settings -> API.
 - `SUPABASE_SECRET_KEY`: Secret key from Project Settings -> API Keys.
   If your project dashboard still shows the legacy service_role key, it can be used
@@ -78,9 +79,10 @@ are loaded. It does not expose the credentials.
 
 ## Local fallback
 
-If `SUPABASE_URL` or the secret key is absent, the backend continues in local-only mode.
-It uses its original local job/result behavior and local video routes. The health endpoint
-reports `supabase_configured: false`.
+Set `SUPABASE_ENABLED=false` to force local-only mode even if Supabase credentials are
+present. The backend then uses local job/result behavior and local video routes, and the
+health endpoint reports `supabase_configured: false`. If the flag is true (the default)
+but `SUPABASE_URL` or the key is absent, the backend also stays in local-only mode.
 
 ## Important limitations / production notes
 

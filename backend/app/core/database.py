@@ -11,6 +11,12 @@ logger = logging.getLogger(__name__)
 
 load_dotenv()
 
+SUPABASE_ENABLED = os.getenv("SUPABASE_ENABLED", "true").strip().lower() not in {
+    "0",
+    "false",
+    "no",
+    "off",
+}
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip()
 SUPABASE_KEY = (
     os.getenv("SUPABASE_SECRET_KEY", "").strip()
@@ -20,7 +26,7 @@ SUPABASE_KEY = (
 SUPABASE_BUCKET = os.getenv("SUPABASE_STORAGE_BUCKET", "squat-videos").strip()
 
 supabase: Optional[Client] = None
-if SUPABASE_URL and SUPABASE_KEY:
+if SUPABASE_ENABLED and SUPABASE_URL and SUPABASE_KEY:
     supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 
