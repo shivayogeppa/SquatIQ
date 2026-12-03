@@ -1,0 +1,604 @@
+{
+  "skill_id": "squat_iq_reference_skill",
+  "version": "1.0.0",
+  "title": "Barbell Squat Technique Assessment Skill",
+  "source_document": "Document_for_skill.pdf (Reference Pages 1-35; Combined PDF Pages 4-38)",
+  "description": "Structured, inspectable squat assessment criteria derived strictly from the supplied 35-page squat technique reference. Rules can be updated here without rewriting the computer vision pipeline.",
+  "assessment_states": [
+    "MEETS_STANDARD",
+    "DOES_NOT_MEET_STANDARD",
+    "CANNOT_ASSESS"
+  ],
+  "criteria": [
+    {
+      "criterion_id": "DEPTH_001",
+      "criterion_name": "Squat Depth",
+      "category": "depth",
+      "description": "The full squat requires the hip joint (identified by the apex in the crease of the shorts) to drop below level with the top of the patella (knee joint). Anything above parallel is a partial squat.",
+      "reference_page": 2,
+      "additional_reference_pages": [
+        15,
+        17,
+        21,
+        22,
+        35
+      ],
+      "reference_section": "Figure 2-1 (Profile view, Depth landmarks) & Squat Depth - Safety and Importance",
+      "required_landmarks": [
+        "hip",
+        "knee"
+      ],
+      "assessment_method": "In profile view, compare the hip joint, identified by the apex in the crease of the shorts, with the top of the patella. The hip point must drop below the level of the knee (below parallel with the ground) for a full squat.",
+      "side_view_assessable": true,
+      "known_limitations": [
+        "MediaPipe hip landmark estimates the greater trochanter/hip joint center rather than the exact skin crease of shorts.",
+        "MediaPipe knee landmark estimates the knee joint center rather than the exact superior border of the patella.",
+        "Loose clothing or slight camera elevation angle can shift apparent vertical alignment."
+      ],
+      "expected_results": [
+        "MEETS_STANDARD",
+        "DOES_NOT_MEET_STANDARD",
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "MEETS_STANDARD": "Hip joint descended below the level of the knee at the bottom of the repetition, achieving full range of motion (Ref pp. 2, 15).",
+        "DOES_NOT_MEET_STANDARD": "Hip joint remained at or above the level of the knee (partial squat). Commit to sitting back and down until the hip crease drops below the top of the patella, ensuring knees are shoved out to make room for the hips (Ref pp. 2, 15, 33, 35).",
+        "CANNOT_ASSESS": "Hip or knee landmarks had insufficient visibility or confidence at the bottom position to determine depth reliably."
+      }
+    },
+    {
+      "criterion_id": "HIP_DRIVE_001",
+      "criterion_name": "Hip Drive",
+      "category": "ascent_mechanics",
+      "description": "Ascent out of the bottom must be initiated by driving the hips (sacral area) straight up, not forward, keeping weight over the midfoot rather than lifting the chest prematurely.",
+      "reference_page": 1,
+      "additional_reference_pages": [
+        22,
+        23,
+        32,
+        35
+      ],
+      "reference_section": "The Squat & Generating hip drive (Figure 2-14)",
+      "required_landmarks": [
+        "hip",
+        "shoulder"
+      ],
+      "assessment_method": "Track vertical hip displacement vs. vertical shoulder displacement and torso/back angle change during the first phase of ascent from the bottom frame. Lifting the chest early makes the back angle more vertical immediately out of the bottom.",
+      "side_view_assessable": true,
+      "known_limitations": [
+        "Cannot directly measure posterior-chain muscle activation (hamstrings, glutes, adductors) or internal force from video.",
+        "Observed kinematics serve only as a proxy for hip-led vs. chest-led ascent."
+      ],
+      "expected_results": [
+        "MEETS_STANDARD",
+        "DOES_NOT_MEET_STANDARD",
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "MEETS_STANDARD": "Hips initiated upward drive out of the bottom while maintaining torso inclination, consistent with hip drive (Ref pp. 1, 22-23).",
+        "DOES_NOT_MEET_STANDARD": "Shoulders/chest rose significantly faster than the hips out of the bottom, making the back angle prematurely vertical and reducing hip drive efficiency (Ref pp. 22-23, 35).",
+        "CANNOT_ASSESS": "Hip or shoulder landmarks were occluded or low-confidence during the early ascent phase."
+      }
+    },
+    {
+      "criterion_id": "POSTERIOR_CHAIN_001",
+      "criterion_name": "Posterior-Chain Mechanics",
+      "category": "biomechanics",
+      "description": "A correct low-bar squat recruits the entire posterior chain (hamstrings, glutes, adductors) via a stretch-shortening cycle (stretch reflex) at the bottom, balancing anterior quadriceps force on the tibia.",
+      "reference_page": 1,
+      "additional_reference_pages": [
+        2,
+        3,
+        13,
+        16,
+        18
+      ],
+      "reference_section": "The Squat & Muscular actions on the knee (Figure 2-9, 2-11)",
+      "required_landmarks": [
+        "hip",
+        "knee",
+        "shoulder"
+      ],
+      "assessment_method": "Cannot be directly measured from video because muscle activation, tendon tension, and stretch-reflex force are internal physiological phenomena.",
+      "side_view_assessable": false,
+      "known_limitations": [
+        "Muscle activation (EMG), internal joint forces, and stretch-shortening cycle force cannot be observed or measured from 2D video."
+      ],
+      "expected_results": [
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "CANNOT_ASSESS": "Posterior-chain muscle activation and internal forces cannot be directly measured from video. Use depth, back angle, and hip drive observations as kinematic indicators (Ref pp. 1-3, 16)."
+      }
+    },
+    {
+      "criterion_id": "BAR_BALANCE_001",
+      "criterion_name": "Barbell Balance and Midfoot Alignment",
+      "category": "barbell",
+      "description": "The lifter/barbell system is in balance when the barbell remains vertically aligned over the middle of the foot (midfoot, halfway between heel and toe) throughout the movement.",
+      "reference_page": 8,
+      "additional_reference_pages": [
+        9,
+        10,
+        11,
+        12,
+        32
+      ],
+      "reference_section": "Loaded Human Movement (Figure 2-4, 2-5, 2-6, 2-7)",
+      "required_landmarks": [
+        "ankle",
+        "heel",
+        "foot_index",
+        "barbell"
+      ],
+      "assessment_method": "Compare horizontal x-coordinate of the tracked barbell against the estimated midfoot x-coordinate (midpoint between heel and foot_index/toe, or ankle-to-foot offset) relative to foot length.",
+      "side_view_assessable": true,
+      "known_limitations": [
+        "Requires reliable barbell tracking and visible foot/heel/toe landmarks.",
+        "Camera perspective not perpendicular to the sagittal plane can introduce horizontal parallax."
+      ],
+      "expected_results": [
+        "MEETS_STANDARD",
+        "DOES_NOT_MEET_STANDARD",
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "MEETS_STANDARD": "Tracked barbell remained closely aligned over the estimated midfoot balance point throughout the repetition (Ref pp. 8-11).",
+        "DOES_NOT_MEET_STANDARD": "Tracked barbell drifted noticeably forward or backward away from the midfoot balance line, increasing leverage effort (Ref pp. 11-12, 32).",
+        "CANNOT_ASSESS": "Barbell tracking confidence or foot landmark visibility was insufficient to verify midfoot alignment."
+      }
+    },
+    {
+      "criterion_id": "BAR_PATH_001",
+      "criterion_name": "Barbell Trajectory",
+      "category": "barbell",
+      "description": "Because gravity acts straight down vertically, the most efficient bar path is a straight vertical line over the midfoot with minimal forward or backward horizontal deviation.",
+      "reference_page": 6,
+      "additional_reference_pages": [
+        7,
+        10,
+        11
+      ],
+      "reference_section": "Loaded Human Movement (Figure 2-3)",
+      "required_landmarks": [
+        "barbell"
+      ],
+      "assessment_method": "Measure peak-to-peak horizontal displacement of the tracked barbell across the repetition normalized by vertical displacement or torso/foot scale.",
+      "side_view_assessable": true,
+      "known_limitations": [
+        "Requires continuous barbell tracking across descent and ascent.",
+        "Camera shake or moving camera invalidates absolute horizontal pixel coordinates."
+      ],
+      "expected_results": [
+        "MEETS_STANDARD",
+        "DOES_NOT_MEET_STANDARD",
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "MEETS_STANDARD": "Barbell followed a nearly vertical trajectory with minimal horizontal drift (Ref pp. 6-7, 11).",
+        "DOES_NOT_MEET_STANDARD": "Barbell exhibited substantial horizontal deviation during the repetition, indicating off-balance movement or wasted horizontal work (Ref pp. 6-7, 11-12).",
+        "CANNOT_ASSESS": "Barbell could not be reliably tracked across enough frames of the repetition to measure trajectory."
+      }
+    },
+    {
+      "criterion_id": "HIP_ANGLE_001",
+      "criterion_name": "Hip Angle",
+      "category": "joint_angles",
+      "description": "The hip angle is formed by the plane of the torso and the femur. In the low-bar squat, the hip angle is more closed at the bottom than in a front squat to recruit the hamstrings.",
+      "reference_page": 9,
+      "additional_reference_pages": [
+        11,
+        12,
+        13
+      ],
+      "reference_section": "Figure 2-5 (Diagnostic angles) & Figure 2-8",
+      "required_landmarks": [
+        "shoulder",
+        "hip",
+        "knee"
+      ],
+      "assessment_method": "Compute interior angle at the hip vertex between the torso vector (hip-to-shoulder) and femur vector (hip-to-knee) at the bottom frame.",
+      "side_view_assessable": true,
+      "known_limitations": [
+        "The reference does not prescribe a single fixed degree threshold for hip angle; it specifies a relatively closed hip angle compared to an upright front squat.",
+        "2D projection from a slightly angled camera foreshortens limb segments."
+      ],
+      "expected_results": [
+        "MEETS_STANDARD",
+        "DOES_NOT_MEET_STANDARD",
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "MEETS_STANDARD": "Hip angle was clearly measurable from torso and femur landmarks at the bottom position (Ref pp. 9, 13).",
+        "DOES_NOT_MEET_STANDARD": "Hip angle remained overly open at the bottom, consistent with an overly vertical torso or shallow depth (Ref pp. 12-13, 17).",
+        "CANNOT_ASSESS": "Shoulder, hip, or knee landmarks were not sufficiently visible to compute hip angle."
+      }
+    },
+    {
+      "criterion_id": "KNEE_ANGLE_001",
+      "criterion_name": "Knee Angle",
+      "category": "joint_angles",
+      "description": "The knee angle is formed by the femur and the tibia (shank). In the low-bar squat, the knee angle is relatively more open than in a front squat while knees remain slightly forward of toes.",
+      "reference_page": 9,
+      "additional_reference_pages": [
+        11,
+        12,
+        14,
+        22
+      ],
+      "reference_section": "Figure 2-5 (Diagnostic angles) & Figure 2-8",
+      "required_landmarks": [
+        "hip",
+        "knee",
+        "ankle"
+      ],
+      "assessment_method": "Compute interior angle at the knee vertex between the femur vector (knee-to-hip) and tibia vector (knee-to-ankle) at the bottom frame.",
+      "side_view_assessable": true,
+      "known_limitations": [
+        "The reference does not specify an exact numerical degree threshold for knee angle.",
+        "2D projection cannot capture lateral knee-out angle."
+      ],
+      "expected_results": [
+        "MEETS_STANDARD",
+        "DOES_NOT_MEET_STANDARD",
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "MEETS_STANDARD": "Knee angle was measured from femur and tibia landmarks through the repetition (Ref pp. 9, 11).",
+        "DOES_NOT_MEET_STANDARD": "Knee flexion was minimal, consistent with a partial squat or insufficient depth (Ref pp. 15, 17).",
+        "CANNOT_ASSESS": "Hip, knee, or ankle landmarks were not sufficiently visible to compute knee angle."
+      }
+    },
+    {
+      "criterion_id": "BACK_ANGLE_001",
+      "criterion_name": "Back Angle",
+      "category": "joint_angles",
+      "description": "The back angle is formed by the plane of the torso and the horizontal floor. At the bottom of a low-bar squat, the back is inclined at approximately 45 degrees (not vertical) and held rigid without flopping forward.",
+      "reference_page": 9,
+      "additional_reference_pages": [
+        11,
+        14,
+        22,
+        32,
+        33,
+        35
+      ],
+      "reference_section": "Figure 2-5, Figure 2-13, Figure 2-22 & Back angle errors",
+      "required_landmarks": [
+        "shoulder",
+        "hip"
+      ],
+      "assessment_method": "Compute angle between torso vector (hip-to-shoulder) and the horizontal floor axis at the bottom frame, and check for excessive forward collapse (angle dropping sharply) during ascent.",
+      "side_view_assessable": true,
+      "known_limitations": [
+        "The ~45-degree value in the reference is an approximate guideline that varies with anthropometry and bar placement (high-bar vs. low-bar).",
+        "2D landmarks cannot directly measure spinal flexion vs. neutral lumbar/thoracic extension."
+      ],
+      "expected_results": [
+        "MEETS_STANDARD",
+        "DOES_NOT_MEET_STANDARD",
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "MEETS_STANDARD": "Torso maintained an inclined, non-vertical back angle at the bottom without collapsing forward during ascent (Ref pp. 9, 22, 32).",
+        "DOES_NOT_MEET_STANDARD": "Back angle was either excessively vertical (shifting load forward onto knees) or collapsed excessively horizontal during the bottom/ascent (Ref pp. 17, 32-33, 35).",
+        "CANNOT_ASSESS": "Shoulder or hip landmarks lacked sufficient confidence to measure back angle."
+      }
+    },
+    {
+      "criterion_id": "STANCE_WIDTH_001",
+      "criterion_name": "Stance Width",
+      "category": "setup",
+      "description": "Heels should be placed approximately shoulder-width apart. Excessively wide or narrow stances prevent reaching proper depth.",
+      "reference_page": 14,
+      "additional_reference_pages": [
+        19,
+        20,
+        32,
+        35
+      ],
+      "reference_section": "Generating hip drive (Figure 2-12)",
+      "required_landmarks": [
+        "left_heel",
+        "right_heel",
+        "left_shoulder",
+        "right_shoulder"
+      ],
+      "assessment_method": "Requires front or rear view to compare heel-to-heel distance against shoulder width.",
+      "side_view_assessable": false,
+      "known_limitations": [
+        "Stance width (mediolateral distance between heels) cannot be reliably measured from a single side-view camera."
+      ],
+      "expected_results": [
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "CANNOT_ASSESS": "Stance width cannot be reliably assessed from a single side-view recording; a front or rear camera angle is required (Ref pp. 19-20)."
+      }
+    },
+    {
+      "criterion_id": "FOOT_POSITION_001",
+      "criterion_name": "Foot Positioning and Toe Angle",
+      "category": "setup",
+      "description": "Feet should remain flat on the floor with toes pointed out at approximately 30 degrees.",
+      "reference_page": 14,
+      "additional_reference_pages": [
+        19,
+        20,
+        22,
+        32,
+        35
+      ],
+      "reference_section": "Generating hip drive (Figure 2-12)",
+      "required_landmarks": [
+        "left_heel",
+        "right_heel",
+        "left_foot_index",
+        "right_foot_index"
+      ],
+      "assessment_method": "Requires overhead, front, or rear view to measure 30-degree toe-out angle.",
+      "side_view_assessable": false,
+      "known_limitations": [
+        "Toe-out angle (~30 degrees) in the transverse plane cannot be measured from a side-view recording."
+      ],
+      "expected_results": [
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "CANNOT_ASSESS": "Toe-out angle (~30 degrees) cannot be reliably measured from a side-view camera; an overhead or front/rear view is required (Ref pp. 19-20)."
+      }
+    },
+    {
+      "criterion_id": "KNEE_POSITION_001",
+      "criterion_name": "Knee Positioning (Knees Out)",
+      "category": "knee_tracking",
+      "description": "Knees must be shoved out so that the thighs track parallel to the feet, with knees ending up just a little forward of the toes at the bottom.",
+      "reference_page": 14,
+      "additional_reference_pages": [
+        21,
+        22,
+        32,
+        33,
+        35
+      ],
+      "reference_section": "Learning to Squat & The Important Things You're Going to Do Wrong",
+      "required_landmarks": [
+        "left_knee",
+        "right_knee",
+        "left_foot_index",
+        "right_foot_index"
+      ],
+      "assessment_method": "Lateral knee-out alignment relative to foot angle requires front/rear view and cannot be verified from side view alone.",
+      "side_view_assessable": false,
+      "known_limitations": [
+        "Mediolateral knee tracking (knees shoved out parallel to toes / avoiding valgus collapse) cannot be reliably assessed from a side-view recording."
+      ],
+      "expected_results": [
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "CANNOT_ASSESS": "Whether knees are shoved out parallel to the feet cannot be reliably verified from a side-view video alone (Ref pp. 22, 33, 35)."
+      }
+    },
+    {
+      "criterion_id": "BAR_PLACEMENT_001",
+      "criterion_name": "Bar Placement",
+      "category": "setup",
+      "description": "In the low-bar squat, the bar rests in the lowest secure position on the back, immediately below the spine of the scapula, trapped by lifting elbows and chest.",
+      "reference_page": 13,
+      "additional_reference_pages": [
+        14,
+        15,
+        29,
+        30,
+        35
+      ],
+      "reference_section": "Adding the bar (Figure 2-19, 2-20)",
+      "required_landmarks": [
+        "barbell",
+        "shoulder",
+        "scapula"
+      ],
+      "assessment_method": "In side-view recordings, weight plates on the barbell sleeve typically occlude the shoulder/scapular spine contact point.",
+      "side_view_assessable": false,
+      "known_limitations": [
+        "Barbell plates and arms usually occlude the scapular spine in side-view footage, preventing reliable distinction between low-bar and high-bar placement."
+      ],
+      "expected_results": [
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "CANNOT_ASSESS": "Exact bar placement relative to the spine of the scapula is typically occluded by weight plates in side-view video; a rear-oblique view is needed (Ref pp. 29-30)."
+      }
+    },
+    {
+      "criterion_id": "UPPER_BODY_001",
+      "criterion_name": "Upper-Body Positioning",
+      "category": "upper_body",
+      "description": "Torso and shoulders must be held tight with chest lifted and thoracic/lumbar spine extended; elbows lifted to trap the bar with straight wrists.",
+      "reference_page": 29,
+      "additional_reference_pages": [
+        4,
+        22,
+        28,
+        30,
+        31,
+        32
+      ],
+      "reference_section": "Adding the bar (Figure 2-18, 2-20) & Figure 2-22",
+      "required_landmarks": [
+        "shoulder",
+        "hip",
+        "elbow",
+        "wrist"
+      ],
+      "assessment_method": "Evaluate torso rigidity/stability (absence of sudden forward flopping) via back angle consistency; wrist straightness and upper-back tightness are often occluded by plates.",
+      "side_view_assessable": false,
+      "known_limitations": [
+        "Thoracic/lumbar spinal curvature, wrist alignment, and scapular tightness are partially occluded by plates and clothing in side view."
+      ],
+      "expected_results": [
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "CANNOT_ASSESS": "Detailed upper-body tightness, wrist alignment, and spinal extension cannot be reliably verified from a single side-view video due to plate occlusion and 2D landmark limits (Ref pp. 28-31)."
+      }
+    },
+    {
+      "criterion_id": "EYE_GAZE_001",
+      "criterion_name": "Eye Gaze",
+      "category": "head_neck",
+      "description": "Keep chin down slightly and eyes fixed on a point on the floor 4-5 feet in front of you throughout the squat; avoid looking up at the ceiling.",
+      "reference_page": 23,
+      "additional_reference_pages": [
+        24,
+        25,
+        26,
+        32,
+        33,
+        35
+      ],
+      "reference_section": "Eye gaze direction (Figure 2-15, 2-16)",
+      "required_landmarks": [
+        "ear",
+        "nose"
+      ],
+      "assessment_method": "Estimate head pitch from ear-to-nose vector relative to horizontal when face landmarks are visible with high confidence.",
+      "side_view_assessable": true,
+      "known_limitations": [
+        "Head/face landmarks (ear, nose) are frequently occluded by barbell plates or arms in side-view squats.",
+        "Ear-to-nose angle approximates head tilt, not exact pupil gaze."
+      ],
+      "expected_results": [
+        "MEETS_STANDARD",
+        "DOES_NOT_MEET_STANDARD",
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "MEETS_STANDARD": "Head pitch remained neutral/downward-angled, consistent with looking at the floor 4-5 feet ahead (Ref pp. 23-26).",
+        "DOES_NOT_MEET_STANDARD": "Head tilted upward during the squat, indicating upward eye gaze which can slack the hamstrings and impair hip drive (Ref pp. 23-25, 35).",
+        "CANNOT_ASSESS": "Head/face landmarks were occluded (e.g., by barbell plates) or low-confidence, so eye gaze could not be assessed."
+      }
+    },
+    {
+      "criterion_id": "UNRACKING_001",
+      "criterion_name": "Unracking",
+      "category": "rack_safety",
+      "description": "Set rack at mid-sternum height; tighten torso/back before lifting; unrack with both feet under the bar (not lunge-style) by extending knees and hips, and take one step back.",
+      "reference_page": 26,
+      "additional_reference_pages": [
+        27,
+        30,
+        31,
+        35
+      ],
+      "reference_section": "Adding the bar (Figure 2-21)",
+      "required_landmarks": [
+        "hip",
+        "knee",
+        "ankle",
+        "barbell"
+      ],
+      "assessment_method": "Requires the unrack and walkout sequence prior to repetition 1 to be visible in the video.",
+      "side_view_assessable": false,
+      "known_limitations": [
+        "Most uploaded squat clips begin after walkout or crop out the rack hooks and stance symmetry."
+      ],
+      "expected_results": [
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "CANNOT_ASSESS": "Unracking technique (rack height, both-feet-under-bar lift, one-step walkout) cannot be reliably assessed unless the full rack setup is clearly framed (Ref pp. 26-27, 30-31)."
+      }
+    },
+    {
+      "criterion_id": "ASCENT_001",
+      "criterion_name": "Ascent Mechanics",
+      "category": "ascent_mechanics",
+      "description": "Do not pause at the bottom; drive hips straight up out of the bottom while keeping back angle consistent and bar over midfoot without flopping forward or lifting the chest.",
+      "reference_page": 32,
+      "additional_reference_pages": [
+        22,
+        23,
+        35
+      ],
+      "reference_section": "Figure 2-22 & Ascent mechanics",
+      "required_landmarks": [
+        "hip",
+        "shoulder",
+        "knee"
+      ],
+      "assessment_method": "Evaluate back angle stability and hip-vs-shoulder vertical progression during the ascending phase.",
+      "side_view_assessable": true,
+      "known_limitations": [
+        "Requires clear hip and shoulder landmarks throughout the ascent phase."
+      ],
+      "expected_results": [
+        "MEETS_STANDARD",
+        "DOES_NOT_MEET_STANDARD",
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "MEETS_STANDARD": "Ascent maintained controlled back angle and hip-led upward progression out of the bottom (Ref pp. 22, 32).",
+        "DOES_NOT_MEET_STANDARD": "Ascent showed either premature chest rise (overly vertical back) or forward torso collapse (flopping forward) out of the bottom (Ref pp. 32, 35).",
+        "CANNOT_ASSESS": "Insufficient landmark confidence during ascent to evaluate ascent mechanics."
+      }
+    },
+    {
+      "criterion_id": "SAFE_RACKING_001",
+      "criterion_name": "Safe Racking",
+      "category": "rack_safety",
+      "description": "Never rack the bar by stepping backwards. Walk forward until the bar touches the vertical uprights of the rack, then lower onto the hooks.",
+      "reference_page": 30,
+      "additional_reference_pages": [
+        33
+      ],
+      "reference_section": "Adding the bar & Safe racking",
+      "required_landmarks": [
+        "hip",
+        "ankle",
+        "barbell"
+      ],
+      "assessment_method": "Requires the post-set walk-in to the rack uprights to be visible in the video.",
+      "side_view_assessable": false,
+      "known_limitations": [
+        "Most squat videos end before racking or do not clearly show the rack uprights and hook contact."
+      ],
+      "expected_results": [
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "CANNOT_ASSESS": "Safe racking cannot be assessed because the post-set walk-in to the rack uprights is not reliably observable in this clip (Ref pp. 30, 33)."
+      }
+    },
+    {
+      "criterion_id": "COMMON_ERRORS_001",
+      "criterion_name": "Common Squat Errors",
+      "category": "summary",
+      "description": "Squat errors are interrelated: shallow depth, knees not out, improper stance, upward eye gaze, overly vertical/horizontal back angle, chest-led ascent, high bar placement, and high rack height.",
+      "reference_page": 35,
+      "additional_reference_pages": [],
+      "reference_section": "The Important Things You're Going to Do Wrong",
+      "required_landmarks": [
+        "hip",
+        "knee",
+        "shoulder"
+      ],
+      "assessment_method": "Aggregate observable side-view findings across the repetition to highlight interrelated technical patterns without inventing unsupported claims.",
+      "side_view_assessable": true,
+      "known_limitations": [
+        "Only side-view observable errors (depth, back angle, hip drive/ascent, bar path/balance, and visible head tilt) can be included."
+      ],
+      "expected_results": [
+        "MEETS_STANDARD",
+        "DOES_NOT_MEET_STANDARD",
+        "CANNOT_ASSESS"
+      ],
+      "feedback_guidance": {
+        "MEETS_STANDARD": "No major side-view squat errors were detected in this repetition (Ref p. 35).",
+        "DOES_NOT_MEET_STANDARD": "One or more interrelated side-view technique issues were observed; address the primary root cause first (Ref p. 35).",
+        "CANNOT_ASSESS": "Insufficient side-view landmark evidence to summarize common squat errors."
+      }
+    }
+  ]
+}
